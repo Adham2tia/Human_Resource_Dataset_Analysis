@@ -1,7 +1,7 @@
 
 # Human Resource Dataset Analysis
 
-## Project Overview
+## Project Overvie
 
 This project focuses on analyzing Human Resource data to gain insights into workforce management, employee attrition, job satisfaction, performance evaluation, compensation, and employee retention.
 
