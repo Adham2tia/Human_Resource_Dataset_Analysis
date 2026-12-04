@@ -1,104 +1,76 @@
+# 📊 DataForge — HR Workforce & Retention Analytics
 
-# Human Resource Dataset Analysis
 
-## Project Overvie
 
-This project focuses on analyzing Human Resource data to gain insights into workforce management, employee attrition, job satisfaction, performance evaluation, compensation, and employee retention.
+## 📌 Project Overview
+**DataForge HR Analytics** is an end-to-end Business Intelligence and Data Analysis graduation project developed under the **Digital Egypt Builders Initiative (DEPI)**. 
 
-The project involves data preparation using Python, database design and management using Microsoft SQL Server, and answering key HR business questions through SQL queries.
+The project analyzes **1,470 employee records** and **6,709 historical performance reviews (2012–2022)** to uncover the root causes behind employee attrition, evaluate workplace satisfaction and appraisal bias, measure training ROI, and align compensation with departmental budgets.
 
-## 1. Data Preparation
+---
 
-The original datasets were cleaned and transformed using Python and Pandas.
+## 🏗️ Data Architecture & Schema
+The data warehouse follows a **Star & Snowflake Schema** designed for scalable analytical querying and Power BI modeling:
 
-### Dataset Organization
+* **Fact Table:**
+  * `Fact_PerformanceReview` (6,709 records): Tracks multi-year review metrics, satisfaction scores, manager vs. self ratings, training utilization, salary increases, and post-review promotions.
+* **Core & Lookup Dimension Tables:**
+  * `Dim_Employee` (1,470 records): Master employee profiles, demographics, tenure bands, overtime status, travel frequency, salary bands, and termination details.
+  * `Dim_Department` (3 departments: Technology, Sales, Human Resources) & annual budgets.
+  * `Dim_JobRole` (13 job roles with job levels and min/max salary ranges).
+  * `Dim_Date` (4,016 calendar records supporting hire, review, and termination timelines).
+  * `Dim_State` (California, Illinois, New York), `Dim_EducationLevel`, `Dim_RatingLevel`, and `Dim_SatisfactionLevel`.
+* **Measures Table:**
+  * `KPIs`: Dedicated DAX measures table housing attrition rates, gender pay gap %, rating gaps, training utilization %, and SVG micro-visualizations.
 
-- **Raw_Data:** Contains the original datasets before any modifications.
-- **Clean_Data:** Contains the cleaned and processed datasets after applying data cleaning and transformation techniques.
+---
 
-The original raw datasets were preserved to maintain data integrity and reproducibility.
+## 🔄 End-to-End Data Pipeline
 
-### Data Cleaning Notebook
+### 1. Data Cleaning & Validation (`Python`)
+* Automated ingestion and schema verification across all 9 raw CSV tables using `pandas` and `pathlib`.
+* Standardized text formatting, stripped trailing whitespaces, and converted empty strings to proper `NaN` values.
+* Validated primary/foreign key integrity (`0` orphan records) and enforced logical business rules (age bounds, non-negative salaries, tenure consistency, and 1–5 rating scales).
+* Engineered lookup mappings (`EducationLevelName`) and aggregated employee-level review summaries (`1,280` reviewed employees) for downstream validation.
 
-The data cleaning and preparation process is documented in:
+### 2. Business Analysis (`SQL Server`)
+Answered 10 core HR business questions using T-SQL (`JOIN`s, `CASE` segmentation, `DATEDIFF`, subqueries, and window/self-joins):
+* High-risk attrition profiling by department, overtime, travel frequency, distance from home, and tenure band.
+* First-year (0–365 days) early attrition rates by hire cohort and termination reason.
+* Satisfaction comparison between active employees and leavers based on their latest review.
+* Gender pay equity analysis within identical job roles and job levels.
+* Salary range positioning (`Below`, `Low`, `Middle`, `High`, `Above`) and its correlation with turnover.
+* Manager appraisal bias detection (`SelfRating - ManagerRating` gap analysis).
+* Impact of training utilization (`Low`, `Medium`, `High`) on year-over-year manager rating improvements.
+* Departmental payroll cost vs. annual budget utilization.
 
-`hr_workforce_Cleaned.ipynb`
+### 3. Interactive Dashboard (`Power BI`)
+Built a 4-page executive suite in Power BI featuring custom SVG visuals, dynamic slicers, and decomposition trees:
+1. **Workforce Overview:** Headcount (`1,470`), active vs. leavers (`1,233` vs. `237`), attrition decomposition tree, demographics, and 10-year attrition trends.
+2. **Attrition Analysis:** Deep dive into overtime (`30.53%`), travel frequency, tenure distribution, job-level salary/tenure bubbles, and departure reasons.
+3. **Performance & Engagement:** Satisfaction trends (`2012–2022`), manager vs. self rating gaps by department, and training utilization by role.
+4. **Compensation & Career Growth:** Total payroll (`$147M`), median salary (`$71K`), gender pay gap (`-2%`), role salary benchmarking, and departmental budget utilization.
 
-## 2. Database Design
+---
 
-A relational database was designed and implemented using Microsoft SQL Server.
+## 💡 Key Insights & Actionable Recommendations
 
-The database includes dimension tables and fact tables to organize employee information and performance review records.
+| Focus Area | Key Insight | Recommended Action Plan |
+| :--- | :--- | :--- |
+| **Workforce & Tenure** | Overall attrition is **16% (237 leavers)**, driven heavily by **first-year exits (61 employees)** and high turnover in **Sales Reps (39.8%)** and **Data Scientists (62 leavers)**. | Restructure the first-year onboarding plan and set realistic quarterly quotas for new Sales Representatives. |
+| **Burnout Drivers** | **Overtime** doubles attrition risk to **30.53% (127 leavers)**, while **frequent travelers** leave at **24.91%** vs. just **8%** for non-travelers. | Cap monthly overtime hours per team and shift non-essential client travel to virtual meetings. |
+| **Career Stagnation** | **495 employees** waited **5+ years without a promotion**, pushing well-paid talent (**$82K avg salary**) to exit for **Better Offers (59)** and **Relocation (59)**. | Establish clear 3-year promotion tracks and introduce hybrid/remote flexibility to prevent relocation exits. |
+| **Performance & Bias** | Workplace satisfaction declined steadily through 2022 (environment fell from **4.04 to 3.70**), while self-ratings exceed manager ratings by **~0.52 points**. | Standardize quarterly KPI rubrics to align evaluations and run bi-annual engagement pulse surveys. |
+| **Training ROI** | Training utilization averages **~61%** across departments, leaving **~39%** of programs unused—lowest among **HR Executives (50.9%)** and **ML Engineers (57.4%)**. | Embed mandatory role-specific training hours into annual Individual Development Plans (IDPs). |
+| **Budget & Pay** | Total payroll (**$147M**) uses **73%** of the **$201M** budget, yet **75% to 91%** of employees across every pay band earn below their role average. | Reallocate part of the **$54M budget surplus** to adjust under-market salaries for top-rated performers. |
 
-### Database Schema (ERD)
+---
 
-The following diagram illustrates the database structure, including primary keys, foreign keys, and relationships between tables.
-
-![Database Schema](Database_Schema/HR_Database_Schema.png)
-
-## 3. SQL Business Analysis
-
-Microsoft SQL Server was used to analyze HR data and answer 10 business questions using SQL queries.
-
-The analysis covers:
-
-1. **Employee Attrition Analysis:** Identifying employee segments with higher attrition rates based on department, overtime, business travel, distance from home, and tenure.
-
-2. **Early Employee Attrition:** Analyzing employee retention during the first year of employment and investigating early termination reasons.
-
-3. **Employee Satisfaction Analysis:** Comparing satisfaction levels between employees who left the company and those who remained, based on their latest performance reviews.
-
-4. **Gender Pay Gap Analysis:** Comparing average salaries between male and female employees within the same department, job role, and job level.
-
-5. **Salary Range Analysis:** Evaluating employee salaries against their job-specific salary ranges and examining their relationship with attrition.
-
-6. **Manager Evaluation Analysis:** Identifying differences between employee self-ratings and manager ratings.
-
-7. **Performance, Compensation & Promotion Analysis:** Investigating the relationship between employee performance, salary increases, promotions, and attrition.
-
-8. **Promotion Opportunities Analysis:** Comparing the time since the last promotion across gender, ethnicity, and age groups within the same job level.
-
-9. **Training Effectiveness Analysis:** Examining the relationship between training utilization and improvements in employee performance ratings.
-
-10. **Workforce Movement & Department Budget Analysis:** Analyzing quarterly hires and departures and comparing employee salary costs against departmental budgets.
-
-The SQL queries are available in the `SQL` folder.
-
-## 4. Database Backup
-
-A SQL Server database backup is included in the repository to support database restoration and future use.
-
-The backup file is available in the `Database_Backup` folder.
-
-## 5. Repository Structure
-
+## 📂 Repository Structure
 ```text
-HR-Analytics/
-│
-├── Raw_Data/
-├── Clean_Data/
-│
-├── Database_Backup/
-│   └── HR_Database_Backup.bak
-│
-├── Database_Schema/
-│   └── HR_Database_Schema.png
-│
-├── SQL/
-│   └── Business_Questions.sql
-│
-├── hr_workforce_Cleaned.ipynb
-├── hr_project_description.pdf
-├── team_members.pdf
-│
-└── README.md
-```
-
-## 6. Tools & Technologies
-
-- **Python:** Data Cleaning and Preparation.
-- **Pandas:** Data Manipulation and Transformation.
-- **Jupyter Notebook:** Data Preparation Workflow.
-- **Microsoft SQL Server:** Database Design and SQL Analysis.
-- **Git & GitHub:** Version Control and Project Documentation.
-
+├── Data/                     # Cleaned CSV datasets & final_HR.bak database backup
+├── Python_Cleaning/          # hr_workforce_Cleaned.ipynb (Data validation & preprocessing)
+├── SQL_Business_Questions/   # SQLQuery1 HR .sql (10 business analytical queries)
+├── PowerBI_Dashboard/        # HR Analytics .pbix file & Data Model schema
+├── Presentation/             # DataForge HR Analytics Graduation Project (.pptx)
+└── README.md                 # Project documentation
